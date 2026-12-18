@@ -46,8 +46,8 @@ window.MinimapModule = (function () {
     E: 'Lab. Jaringan Komputer', F: 'Toilet Pria', G: 'Toilet Wanita', H: 'Ruang Maintenance',
     I: 'Lab. Pemrograman', J: 'Lab. Multimedia', K: '', L: '', M: 'Ruang Kelas C',
     N: 'Lab. Komputasi Dasar', O: 'Lab. Basis Data', P: '', Q: 'Pintu Darurat',
-    R: 'Toilet Wanita', S: 'Toilet Pria', T: 'Lab. IT Terapan 2', U: 'Ruang Dosen Jurusan Teknik Informatika',
-    V: 'Research Center', W: '', X: 'Lab. Elektronika Dasar', Y: '',
+    R: 'Toilet Wanita', S: 'Toilet Pria', T: 'Research Center', U: 'Ruang Dosen Jurusan Teknik Informatika',
+    V: 'IT Terapan', W: '', X: 'Lab. Elektronika Dasar', Y: '',
     Z: 'Ruang Kuliah A', A1: 'Ruang Kuliah B', B1: 'R. Dosen Teknik Mesin', C1: 'Ruang Dosen Jurusan Teknik Informatika',
     ST: 'Tangga'
   };
@@ -97,12 +97,12 @@ window.MinimapModule = (function () {
     if (pr === rect) return [pr.x + room.mapX * pr.w, pr.y + room.mapY * pr.h]; // gambar denah kustom
     return [pr.x + room.mapY * pr.w, pr.y + (1 - room.mapX) * pr.h];
   }
-  const floorPlanImgCache = { 1: null, 2: null };
+  const floorPlanImgCache = { 1: null, 2: null, 3: null };
 
   // Muat gambar denah opsional jika dikonfigurasi di TOUR_CONFIG
   function preloadCustomFloorPlans() {
     const imgs = (window.TOUR_CONFIG && window.TOUR_CONFIG.floorPlanImages) || {};
-    [1, 2].forEach((fl) => {
+    [1, 2, 3].forEach((fl) => {
       if (imgs[fl]) {
         const img = new Image();
         img.onload = () => { floorPlanImgCache[fl] = img; };

@@ -71,6 +71,7 @@
       <div class="flex items-center gap-1">
         <button type="button" data-floor="1" class="floor-tab-btn is-active">Lt. 1</button>
         <button type="button" data-floor="2" class="floor-tab-btn">Lt. 2</button>
+        <button type="button" data-floor="3" class="floor-tab-btn">Lt. 3</button>
       </div>
     </div>
     <div id="minimap-canvas-wrapper" class="relative w-full h-[216px] overflow-hidden" style="background:#0f0f11">
@@ -113,6 +114,25 @@
       </div>
     </div>
   </footer>
+
+  <!-- Layar muat awal -->
+  <div id="loading-screen" class="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 text-center px-6" role="status" aria-live="polite">
+    <p class="meta">Virtual tour 360°</p>
+    <h2 id="loading-title" class="text-2xl sm:text-3xl font-semibold text-white">Gedung</h2>
+    <div class="loading-track" aria-hidden="true"><span class="loading-bar"></span></div>
+    <p class="text-xs" style="color:var(--text-2)">Memuat panorama</p>
+  </div>
+
+  <!-- Petunjuk pertama kali -->
+  <div id="hint-card" class="hidden fixed bottom-28 sm:bottom-24 left-1/2 -translate-x-1/2 z-40 w-[340px] max-w-[calc(100vw-24px)] panel p-4" role="dialog" aria-label="Petunjuk penggunaan">
+    <p class="text-sm font-semibold text-white mb-3">Cara menjelajah</p>
+    <ul class="space-y-2 text-sm" style="color:var(--text-2)">
+      <li class="flex gap-3"><span class="meta w-14 shrink-0" style="color:var(--text)">Geser</span><span>Putar pandangan ke sekeliling</span></li>
+      <li class="flex gap-3"><span class="meta w-14 shrink-0" style="color:var(--text)">Klik pin</span><span>Pindah ke ruangan lain atau lihat informasi</span></li>
+      <li class="flex gap-3"><span class="meta w-14 shrink-0" style="color:var(--text)">Denah</span><span>Pilih ruangan langsung dari peta</span></li>
+    </ul>
+    <button id="btn-close-hint" type="button" class="btn btn-primary mt-4 w-full justify-center">Mengerti</button>
+  </div>
 
   <!-- Modul JavaScript Terpisah (Urutan Pemuatan Penting) -->
   <script src="js/tour-data.js"></script>

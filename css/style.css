@@ -69,3 +69,12 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var
 
 #toast-box { transition-property: opacity, transform; transition-duration: 200ms; transition-timing-function: var(--ease); }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+
+/* Layar muat dan petunjuk */
+#loading-screen { background: var(--bg); transition: opacity 300ms var(--ease); }
+#loading-screen.is-done { opacity: 0; pointer-events: none; }
+.loading-track { width: 160px; height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.loading-bar { display: block; width: 40%; height: 100%; background: var(--accent); transform-origin: left; animation: load-slide 1.2s var(--ease) infinite; }
+@keyframes load-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { .loading-bar { animation: none; width: 100%; } }
+#hint-card { transition-property: opacity; transition-duration: 200ms; transition-timing-function: var(--ease); }

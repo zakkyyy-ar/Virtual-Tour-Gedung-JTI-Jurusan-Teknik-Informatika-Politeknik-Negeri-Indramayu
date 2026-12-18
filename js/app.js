@@ -46,8 +46,36 @@
   const vrStatusDot = document.getElementById('vr-status-dot');
   const vrStatusText = document.getElementById('vr-status-text');
 
+  const loadingScreen = document.getElementById('loading-screen');
+  const loadingTitle = document.getElementById('loading-title');
+  const hintCard = document.getElementById('hint-card');
+  const btnCloseHint = document.getElementById('btn-close-hint');
+  const HINT_KEY = 'tour-hint-seen';
+
   let isMapExpanded = false;
+  let firstPanoramaReady = false;
   let toastTimeout = null;
+
+  function hideHint() {
+    hintCard.classList.add('hidden');
+    try { localStorage.setItem(HINT_KEY, '1'); } catch (e) { /* abaikan jika penyimpanan diblokir */ }
+  }
+
+  function showHintOnce() {
+    let seen = false;
+    try { seen = localStorage.getItem(HINT_KEY) === '1'; } catch (e) { /* abaikan */ }
+    if (seen) return;
+    hintCard.classList.remove('hidden');
+    setTimeout(hideHint, 12000);
+  }
+
+  function onPanoramaReady() {
+    if (firstPanoramaReady) return;
+    firstPanoramaReady = true;
+    loadingScreen.classList.add('is-done');
+    setTimeout(() => loadingScreen.classList.add('hidden'), 320);
+    showHintOnce();
+  }
 
   function showToast(msg, type = 'info') {
     toastMessage.textContent = msg;
@@ -86,7 +114,7 @@
     window.XREngine.hideVRInfoPanel();
   }
 
-  function navigateToRoom(roomId, instant = false) {
+  function navigateToRoom(roomId, instant = false, startYaw) {
     const targetRoom = getRoomById(roomId);
     if (!targetRoom) return;
     hideInfoCard();
@@ -95,7 +123,7 @@
       tourState.activeRoomId = targetRoom.id;
       tourState.activeFloor = targetRoom.floor;
 
-      window.XREngine.applyRoomPanorama(targetRoom);
+      window.XREngine.applyRoomPanorama(targetRoom, onPanoramaReady, startYaw);
       syncUI();
 
       if (!instant) {
@@ -115,7 +143,57 @@
     }
   }
 
+  // ----- Mode penempatan titik: buka index.html?edit -----
+  const isEditMode = new URLSearchParams(location.search).has('edit');
+  let editPanel = null;
+  let editSelectedId = null;
+
+  function buildEditPanel() {
+    editPanel = document.createElement('section');
+    editPanel.className = 'fixed top-20 left-3 sm:left-4 z-30 w-[290px] max-w-[calc(100vw-24px)] panel overflow-hidden';
+    editPanel.innerHTML = '<div class="panel-head px-4 h-11 flex items-center"><span class="text-sm font-semibold text-white">Penempatan titik</span></div>' +
+      '<p class="px-4 pt-3 text-xs leading-relaxed" style="color:var(--text-2)">Pilih titik di daftar atau klik titiknya di panorama, lalu klik posisi barunya.</p>' +
+      '<div id="edit-list" class="p-2 max-h-[40vh] overflow-y-auto"></div>' +
+      '<div class="panel-foot p-3"><button id="edit-copy" type="button" class="btn btn-primary w-full justify-center">Salin posisi ruangan ini</button></div>';
+    document.body.appendChild(editPanel);
+    document.getElementById('edit-copy').addEventListener('click', copyEditData);
+  }
+
+  function renderEditList() {
+    if (!editPanel) return;
+    const room = getActiveRoom();
+    const list = document.getElementById('edit-list');
+    list.innerHTML = '';
+    (room.hotspots || []).forEach((hs) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill w-full text-left flex items-center justify-between gap-3' + (hs.id === editSelectedId ? ' is-active' : '');
+      const name = hs.type === 'info' ? (hs.title || 'Informasi') : (hs.label || hs.targetRoomId);
+      btn.innerHTML = '<span class="truncate"></span><span class="meta shrink-0"></span>';
+      btn.children[0].textContent = (hs.type === 'info' ? 'Info: ' : 'Pin: ') + name;
+      btn.children[1].textContent = Math.round(hs.yaw) + '° / ' + Math.round(hs.pitch) + '°';
+      btn.addEventListener('click', () => selectEditTarget(hs.id));
+      list.appendChild(btn);
+    });
+  }
+
+  function selectEditTarget(id) {
+    editSelectedId = id;
+    window.XREngine.setEditTarget(id);
+    renderEditList();
+  }
+
+  function copyEditData() {
+    const room = getActiveRoom();
+    const lines = ['// ' + room.id].concat((room.hotspots || []).map((h) => h.id + ': yaw ' + Math.round(h.yaw) + ', pitch ' + Math.round(h.pitch)));
+    const text = lines.join('\n');
+    const done = () => showToast('Posisi disalin. Tempel ke chat atau tour-data.js', 'success');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => window.prompt('Salin teks ini:', text));
+    else window.prompt('Salin teks ini:', text);
+  }
+
   function syncUI() {
+    if (isEditMode) { editSelectedId = null; setTimeout(() => { window.XREngine.setEditTarget(null); renderEditList(); }, 0); }
     const activeRoom = getActiveRoom();
     if (!activeRoom) return;
 
@@ -172,6 +250,8 @@
     });
 
     btnCloseInfoCard.addEventListener('click', hideInfoCard);
+    btnCloseHint.addEventListener('click', hideHint);
+    container.addEventListener('pointerdown', () => { if (!hintCard.classList.contains('hidden')) hideHint(); });
 
     floorTabBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -244,11 +324,16 @@
         window.MinimapModule.render2D(minimapCanvas, tourState, yawDeg, fov);
       },
       onToast: showToast,
+      onEditSelect: selectEditTarget,
+      onEditMoved: () => renderEditList(),
       onVRSessionChange: (isPresenting) => {
         btnEnterVRLabel.textContent = isPresenting ? 'Keluar VR' : 'Enter VR';
       }
     });
 
+    loadingTitle.textContent = config.buildingName || 'Virtual Tour';
+    setTimeout(onPanoramaReady, 15000);
+    if (isEditMode) { buildEditPanel(); window.XREngine.setEditMode(true); }
     bindEvents();
     checkWebXRSupport();
     navigateToRoom(tourState.activeRoomId, true);

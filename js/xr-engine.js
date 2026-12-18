@@ -22,6 +22,8 @@ window.XREngine = (function () {
   let pointerDownX = 0;
   let pointerDownY = 0;
   let pointerDownTime = 0;
+  let editMode = false;
+  let editTargetId = null;
   let lon = 0;
   let pointerDownLon = 0;
   let lat = 0;
@@ -44,6 +46,8 @@ window.XREngine = (function () {
     onHideInfo: () => {},
     onRenderMinimap: () => {},
     onToast: () => {},
+    onEditSelect: () => {},
+    onEditMoved: () => {},
     onVRSessionChange: () => {}
   };
 
@@ -183,14 +187,23 @@ window.XREngine = (function () {
     }
   }
 
-  function applyRoomPanorama(room) {
-    lon = room.yawOffset || 0;
+  // Arah pandang di ruangan tujuan: pakai arrivalYaw milik hotspot jika ada,
+  // kalau tidak lanjutkan arah hotspot yang diklik (jalan lurus).
+  function arrivalYawOf(hs) {
+    if (typeof hs.arrivalYaw === 'number') return hs.arrivalYaw;
+    return hs.yaw;
+  }
+
+  function applyRoomPanorama(room, onReady, startYaw) {
+    // startYaw: arah pandang awal (derajat). Jika kosong, pakai yawOffset ruangan.
+    lon = (typeof startYaw === 'number') ? startYaw : (room.yawOffset || 0);
     lat = 0;
     gyroInitialAlpha = null;
 
     loadRoomTexture(room, (tex) => {
       sphereMaterial.map = tex;
       sphereMaterial.needsUpdate = true;
+      if (typeof onReady === 'function') onReady();
     });
 
     rebuildSceneHotspots(room);
@@ -569,7 +582,7 @@ window.XREngine = (function () {
       if (userData.hotspotType === 'info') {
         callbacks.onShowInfo(userData.hotspotData);
       } else if (userData.hotspotData && userData.hotspotData.targetRoomId) {
-        callbacks.onNavigateRoom(userData.hotspotData.targetRoomId, true);
+        callbacks.onNavigateRoom(userData.hotspotData.targetRoomId, true, arrivalYawOf(userData.hotspotData));
       }
     }
   }
@@ -589,6 +602,38 @@ window.XREngine = (function () {
       mesh.material.map = isHover ? mesh.userData.hoverTex : mesh.userData.normalTex;
       mesh.scale.setScalar(isHover ? 1.14 : 1.0);
     });
+  }
+
+  // ----- Mode penempatan titik (dipakai lewat ?edit di URL) -----
+  function findHotspotMesh(id) {
+    return hotspotGroup.children.find((m) => m.userData.hotspotData && m.userData.hotspotData.id === id);
+  }
+
+  function setEditMode(on) { editMode = !!on; }
+
+  function setEditTarget(id) {
+    editTargetId = id;
+    hotspotGroup.children.forEach((m) => {
+      m.userData.baseScale = (m.userData.hotspotData && m.userData.hotspotData.id === id) ? 1.18 : 1;
+      m.scale.setScalar(m.userData.baseScale);
+    });
+  }
+
+  function moveHotspot(id, yaw, pitch) {
+    const mesh = findHotspotMesh(id);
+    if (!mesh) return;
+    mesh.userData.hotspotData.yaw = yaw;
+    mesh.userData.hotspotData.pitch = pitch;
+    mesh.position.copy(yawPitchToVector3(yaw, pitch, 380));
+    mesh.lookAt(0, 0, 0);
+  }
+
+  function rayToYawPitch(dir) {
+    const d = dir.clone().normalize();
+    let yaw = THREE.MathUtils.radToDeg(Math.atan2(d.z, d.x));
+    if (yaw < 0) yaw += 360;
+    const pitch = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(d.y, -1, 1)));
+    return { yaw: Math.round(yaw), pitch: Math.round(pitch) };
   }
 
   function bindPointerEvents(container) {
@@ -616,7 +661,7 @@ window.XREngine = (function () {
         if (hoveredHotspotObj !== hitObj) {
           if (hoveredHotspotObj) {
             hoveredHotspotObj.material.map = hoveredHotspotObj.userData.normalTex;
-            hoveredHotspotObj.scale.setScalar(1.0);
+            hoveredHotspotObj.scale.setScalar(hoveredHotspotObj.userData.baseScale || 1.0);
           }
           hoveredHotspotObj = hitObj;
           if (hoveredHotspotObj) {
@@ -648,12 +693,25 @@ window.XREngine = (function () {
         mouseRaycaster.setFromCamera(pointerNDC, camera);
 
         const hsHits = mouseRaycaster.intersectObjects(hotspotGroup.children);
+
+        if (editMode) {
+          if (hsHits.length > 0) {
+            const hd = hsHits[0].object.userData.hotspotData;
+            if (hd) callbacks.onEditSelect(hd.id);
+          } else if (editTargetId) {
+            const pos = rayToYawPitch(mouseRaycaster.ray.direction);
+            moveHotspot(editTargetId, pos.yaw, pos.pitch);
+            callbacks.onEditMoved(editTargetId, pos.yaw, pos.pitch);
+          }
+          return;
+        }
+
         if (hsHits.length > 0) {
           const userData = hsHits[0].object.userData;
           if (userData.hotspotType === 'info') {
             callbacks.onShowInfo(userData.hotspotData);
           } else if (userData.hotspotData && userData.hotspotData.targetRoomId) {
-            callbacks.onNavigateRoom(userData.hotspotData.targetRoomId);
+            callbacks.onNavigateRoom(userData.hotspotData.targetRoomId, false, arrivalYawOf(userData.hotspotData));
           }
         }
       }
@@ -853,6 +911,8 @@ window.XREngine = (function () {
     toggleVRSession,
     setFOV,
     resetView,
+    setEditMode,
+    setEditTarget,
     isPresentingXR
   };
 })();
