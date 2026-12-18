@@ -16,6 +16,7 @@ window.XREngine = (function () {
   let hoveredHotspotObj = null;
   let vrControllers = [];
   let currentXRSession = null;
+  const VR_MINIMAP_UPDATE_INTERVAL = 150;
 
   // Orientasi kamera & interaksi pointer
   let isUserInteracting = false;
@@ -839,7 +840,7 @@ window.XREngine = (function () {
     camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
 
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-     renderer.domElement.addEventListener('webglcontextlost', (e) => {
+    renderer.domElement.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       currentXRSession = null;
       if (vrHudGroup) vrHudGroup.visible = false;
@@ -856,7 +857,7 @@ window.XREngine = (function () {
       if (activeRoom) rebuildSceneHotspots(activeRoom);
       callbacks.onToast('Tampilan grafis berhasil dipulihkan.', 'success');
     }, false);
-    
+
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.xr.enabled = true;
@@ -884,20 +885,25 @@ window.XREngine = (function () {
       }
     });
 
+    let lastVRMinimapUpdate = -VR_MINIMAP_UPDATE_INTERVAL;
     renderer.setAnimationLoop((time) => {
       hotspotGroup.children.forEach((mesh, i) => {
         mesh.position.y += Math.sin(time * 0.004 + i) * 0.06;
       });
 
       let activeYawDeg = lon;
+      const isXRPresenting = renderer.xr.isPresenting;
 
-      if (renderer.xr.isPresenting) {
+      if (isXRPresenting) {
         const xrCam = renderer.xr.getCamera(camera);
         const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(xrCam.quaternion);
         activeYawDeg = THREE.MathUtils.radToDeg(Math.atan2(forward.z, forward.x));
 
         updateVRControllerHover();
-        updateVRMinimapTexture(activeYawDeg);
+        if (time - lastVRMinimapUpdate >= VR_MINIMAP_UPDATE_INTERVAL) {
+          updateVRMinimapTexture(activeYawDeg);
+          lastVRMinimapUpdate = time;
+        }
       } else {
         if (isGyroEnabled && gyroInitialAlpha !== null && !isUserInteracting) {
           lon += (targetGyroLon - lon) * 0.14;
@@ -915,7 +921,7 @@ window.XREngine = (function () {
         );
       }
 
-      callbacks.onRenderMinimap(activeYawDeg, camera.fov);
+      if (!isXRPresenting) callbacks.onRenderMinimap(activeYawDeg, camera.fov);
       renderer.render(scene, camera);
     });
   }
