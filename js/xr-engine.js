@@ -16,7 +16,7 @@ window.XREngine = (function () {
   let hoveredHotspotObj = null;
   let vrControllers = [];
   let currentXRSession = null;
-  const VR_MINIMAP_UPDATE_INTERVAL = 150;
+  const VR_MINIMAP_UPDATE_INTERVAL = 50;
 
   // Orientasi kamera & interaksi pointer
   let isUserInteracting = false;
