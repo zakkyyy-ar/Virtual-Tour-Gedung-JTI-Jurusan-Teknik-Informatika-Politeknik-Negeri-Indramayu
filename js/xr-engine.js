@@ -839,6 +839,24 @@ window.XREngine = (function () {
     camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
 
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+     renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      currentXRSession = null;
+      if (vrHudGroup) vrHudGroup.visible = false;
+      if (vrInfoPanelMesh) vrInfoPanelMesh.visible = false;
+      callbacks.onVRSessionChange(false);
+      callbacks.onToast('GPU terputus sementara (Context Lost), sedang memulihkan...', 'error');
+    }, false);
+
+    renderer.domElement.addEventListener('webglcontextrestored', () => {
+      const activeRoom = callbacks.getActiveRoom();
+      if (sphereMaterial && sphereMaterial.map) sphereMaterial.map.needsUpdate = true;
+      if (vrMinimapTexture) vrMinimapTexture.needsUpdate = true;
+      if (vrInfoPanelTexture) vrInfoPanelTexture.needsUpdate = true;
+      if (activeRoom) rebuildSceneHotspots(activeRoom);
+      callbacks.onToast('Tampilan grafis berhasil dipulihkan.', 'success');
+    }, false);
+    
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.xr.enabled = true;
