@@ -46,8 +46,8 @@ window.MinimapModule = (function () {
     E: 'Lab. Jaringan Komputer', F: 'Toilet Pria', G: 'Toilet Wanita', H: 'Ruang Maintenance',
     I: 'Lab. Pemrograman', J: 'Lab. Multimedia', K: '', L: '', M: 'Ruang Kelas C',
     N: 'Lab. Komputasi Dasar', O: 'Lab. Basis Data', P: '', Q: 'Pintu Darurat',
-    R: 'Toilet Wanita', S: 'Toilet Pria', T: 'Research Center', U: 'Ruang Dosen Jurusan Teknik Informatika',
-    V: 'IT Terapan', W: '', X: 'Lab. Elektronika Dasar', Y: '',
+    R: 'Toilet Wanita', S: 'Toilet Pria', T: 'Lab. IT Terapan 2', U: 'Ruang Dosen Jurusan Teknik Informatika',
+    V: 'Research Center', W: '', X: 'Lab. Elektronika Dasar', Y: '',
     Z: 'Ruang Kuliah A', A1: 'Ruang Kuliah B', B1: 'R. Dosen Teknik Mesin', C1: 'Ruang Dosen Jurusan Teknik Informatika',
     ST: 'Tangga'
   };

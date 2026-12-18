@@ -18,8 +18,8 @@ window.TOUR_CONFIG = {
   rooms: [
     {
       id: 'lt2-koridor-1',
-      name: 'Koridor Lantai 2 (Titik 1)',
-      description: 'Titik panorama Koridor Lantai 2 (Titik 1 - Ujung Selatan).',
+      name: 'Koridor Lantai 2 (Titik 1 - Ujung Selatan)',
+      description: 'Titik panorama Koridor Lantai 2 (Titik 1 - Ujung Selatan) (Lantai 2-1.jpg).',
       floor: 2,
       yawOffset: 0,
       mapX: 0.05,
@@ -33,10 +33,26 @@ window.TOUR_CONFIG = {
         { id: 'hs-2-k1-tangga-2', type: 'nav', targetRoomId: 'lt1-pintu-selatan', label: 'Ke Lantai 1', yaw: 90, pitch: -18 },
       ]
     },
+    // {
+    //   id: 'lt2-koridor-2',
+    //   name: 'Koridor Lantai 2 (Titik 2)',
+    //   description: 'Titik panorama Koridor Lantai 2 (Titik 2) (Lantai 2-2.jpg).',
+    //   floor: 2,
+    //   yawOffset: 0,
+    //   mapX: 0.17,
+    //   mapY: 0.436,
+    //   imagePath: encodeURI('assets/360/Lantai 2-2.jpg'),
+    //   theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
+    //   hotspots: [
+    //     { id: 'hs-2-k2-2-k1', type: 'nav', targetRoomId: 'lt2-koridor-1', label: 'Ke Koridor Lantai 2 (Titik 1 - Ujung Selatan)', yaw: 200, pitch: -30 },
+    //     { id: 'hs-2-k2-2-k3-baru', type: 'nav', targetRoomId: 'lt2-koridor-3-baru', label: 'Ke Koridor Lantai 2 (Titik 3 Baru)', yaw: 15, pitch: -10 },
+        
+    //   ]
+    // },
     {
       id: 'lt2-koridor-3-baru',
-      name: 'Koridor Lantai 2 (Titik 2)',
-      description: 'Titik panorama Koridor Lantai 2 (Titik 2).',
+      name: 'Koridor Lantai 2 (Titik 3 Baru)',
+      description: 'Titik koridor baru yang berada di antara Titik 2 dan Titik 3 lama.',
       floor: 2,
       yawOffset: 0,
       mapX: 0.25,
@@ -53,7 +69,7 @@ window.TOUR_CONFIG = {
     {
       id: 'lt2-koridor-3',
       name: 'Koridor Lantai 2 (Titik 3)',
-      description: 'Titik panorama Koridor Lantai 2 (Titik 3).',
+      description: 'Titik panorama Koridor Lantai 2 (Titik 3) (Lantai 2-4.jpg).',
       floor: 2,
       yawOffset: 0,
       mapX: 0.33,
@@ -68,7 +84,7 @@ window.TOUR_CONFIG = {
     {
       id: 'lt2-koridor-4',
       name: 'Koridor Lantai 2 (Titik 4)',
-      description: 'Titik panorama Koridor Lantai 2 (Titik 4).',
+      description: 'Titik panorama Koridor Lantai 2 (Titik 4) (Lantai 2-5.jpg).',
       floor: 2,
       yawOffset: 0,
       mapX: 0.42,
@@ -84,7 +100,7 @@ window.TOUR_CONFIG = {
     {
       id: 'lt2-koridor-5',
       name: 'Koridor Lantai 2 (Titik 5)',
-      description: 'Titik panorama Koridor Lantai 2 (Titik 5).',
+      description: 'Titik panorama Koridor Lantai 2 (Titik 5) (Lantai 2-6.jpg).',
       floor: 2,
       yawOffset: 0,
       mapX: 0.50,
@@ -100,7 +116,7 @@ window.TOUR_CONFIG = {
     {
       id: 'lt2-koridor-6',
       name: 'Koridor Lantai 2 (Titik 6)',
-      description: 'Titik panorama Koridor Lantai 2 (Titik 6).',
+      description: 'Titik panorama Koridor Lantai 2 (Titik 6) (Lantai 2-7.jpg).',
       floor: 2,
       yawOffset: 0,
       mapX: 0.64,
@@ -117,7 +133,7 @@ window.TOUR_CONFIG = {
     {
       id: 'lt2-koridor-7',
       name: 'Koridor Lantai 2 (Titik 7)',
-      description: 'Titik panorama Koridor Lantai 2 (Titik 7).',
+      description: 'Titik panorama Koridor Lantai 2 (Titik 7) (Lantai 2-8.jpg).',
       floor: 2,
       yawOffset: 0,
       mapX: 0.79,
@@ -140,8 +156,8 @@ window.TOUR_CONFIG = {
     },
     {
       id: 'lt2-koridor-8',
-      name: 'Koridor Lantai 2 (Titik 8)',
-      description: 'Titik panorama Koridor Lantai 2 (Titik 8 - Ujung Utara).',
+      name: 'Koridor Lantai 2 (Titik 8 - Ujung Utara)',
+      description: 'Titik panorama Koridor Lantai 2 (Titik 8 - Ujung Utara) (Lantai 2-10.jpg).',
       floor: 2,
       yawOffset: 0,
       mapX: 0.95,
@@ -158,7 +174,7 @@ window.TOUR_CONFIG = {
     {
       id: 'lt2-t',
       name: 'Research Center',
-      description: 'Titik panorama Ruangan Research Center.',
+      description: 'Titik panorama Lab. IT Terapan 2 (Lantai 2-T.jpg).',
       floor: 2,
       yawOffset: 0,
       mapX: 0.17,
@@ -172,7 +188,7 @@ window.TOUR_CONFIG = {
     {
       id: 'lt2-v',
       name: 'IT Terapan',
-      description: 'Titik panorama IT Terapan.',
+      description: 'Titik panorama Research Center (sebelumnya Lab. IT Terapan 1).',
       floor: 2,
       yawOffset: 0,
       mapX: 0.33,
@@ -186,7 +202,7 @@ window.TOUR_CONFIG = {
     {
       id: 'lt2-x',
       name: 'Lab. Elektronika Dasar',
-      description: 'Titik panorama Lab. Elektronika Dasar.',
+      description: 'Titik panorama Lab. Elektronika Dasar (Lantai 2-X.jpg).',
       floor: 2,
       yawOffset: 0,
       mapX: 0.50,
@@ -200,7 +216,7 @@ window.TOUR_CONFIG = {
     {
       id: 'lt2-z',
       name: 'Ruang Kuliah A',
-      description: 'Titik panorama Ruang Kuliah A.',
+      description: 'Titik panorama Ruang Kuliah A (Lantai 2-Z.jpg).',
       floor: 2,
       yawOffset: 0,
       mapX: 0.64,
@@ -214,7 +230,7 @@ window.TOUR_CONFIG = {
     {
       id: 'lt2-a1',
       name: 'Ruang Kuliah B',
-      description: 'Titik panorama Ruang Kuliah B.',
+      description: 'Titik panorama Ruang Kuliah B (Lantai 2-A1.jpg).',
       floor: 2,
       yawOffset: 0,
       mapX: 0.64,
@@ -228,7 +244,7 @@ window.TOUR_CONFIG = {
     {
       id: 'lt1-koridor-2',
       name: 'Koridor Lantai 1 (Titik 2)',
-      description: 'Titik panorama Koridor Lantai 1 (Titik 2).',
+      description: 'Titik panorama Koridor Lantai 1 (Titik 2) (Lantai 1-2.jpg).',
       floor: 1,
       yawOffset: 0,
       mapX: 0.18,
@@ -245,7 +261,7 @@ window.TOUR_CONFIG = {
     {
       id: 'lt1-koridor-3',
       name: 'Koridor Lantai 1 (Titik 3)',
-      description: 'Titik panorama Koridor Lantai 1 (Titik 3).',
+      description: 'Titik panorama Koridor Lantai 1 (Titik 3) (Lantai 1-3.jpg).',
       floor: 1,
       yawOffset: 0,
       mapX: 0.28,
@@ -261,8 +277,8 @@ window.TOUR_CONFIG = {
     },
     {
       id: 'lt1-koridor-rpl-maintenance',
-      name: 'Koridor Lantai 1 (Titik 4)',
-      description: 'Titik panorama koridor Lantai 1 (Titik 4).',
+      name: 'Koridor Lab RPL dan Maintenance',
+      description: 'Titik panorama koridor di antara Lab. Rekayasa Perangkat Lunak dan Ruang Maintenance (Lab 1-4.jpg).',
       floor: 1,
       yawOffset: 0,
       mapX: 0.39,
@@ -278,7 +294,7 @@ window.TOUR_CONFIG = {
     {
       id: 'lt1-koridor-5',
       name: 'Koridor Lantai 1 (Titik 5)',
-      description: 'Titik panorama Koridor Lantai 1 (Titik 5).',
+      description: 'Titik panorama Koridor Lantai 1 (Titik 5) (Lantai 1-5.jpg).',
       floor: 1,
       yawOffset: 0,
       mapX: 0.63,
@@ -294,7 +310,7 @@ window.TOUR_CONFIG = {
     {
       id: 'lt1-koridor-6',
       name: 'Koridor Lantai 1 (Titik 6)',
-      description: 'Titik panorama Koridor Lantai 1 (Titik 6).',
+      description: 'Titik panorama Koridor Lantai 1 (Titik 6) (Lantai 1-6.jpg).',
       floor: 1,
       yawOffset: 0,
       mapX: 0.75,
@@ -310,7 +326,7 @@ window.TOUR_CONFIG = {
     {
       id: 'lt1-koridor-7',
       name: 'Koridor Lantai 1 (Titik 7)',
-      description: 'Titik panorama Koridor Lantai 1 (Titik 7).',
+      description: 'Titik panorama Koridor Lantai 1 (Titik 7) (Lantai 1-7.jpg).',
       floor: 1,
       yawOffset: 0,
       mapX: 0.84,
@@ -326,7 +342,7 @@ window.TOUR_CONFIG = {
     {
       id: 'lt1-koridor-8',
       name: 'Koridor Lantai 1 (Titik 8 - Ujung Utara)',
-      description: 'Titik panorama Koridor Lantai 1 (Titik 8 - Ujung Utara).',
+      description: 'Titik panorama Koridor Lantai 1 (Titik 8 - Ujung Utara) (Lantai 1-8 (pintu belakang).jpg).',
       floor: 1,
       yawOffset: 0,
       mapX: 0.95,
@@ -385,7 +401,7 @@ window.TOUR_CONFIG = {
     {
       id: 'lt1-i',
       name: 'Lab. Pemrograman',
-      description: 'Titik panorama Lab. Pemrograman.',
+      description: 'Titik panorama Lab. Pemrograman (Lantai 1-I.jpg).',
       floor: 1,
       yawOffset: 0,
       mapX: 0.28,
@@ -399,7 +415,7 @@ window.TOUR_CONFIG = {
     {
       id: 'lt1-j',
       name: 'Lab. Multimedia',
-      description: 'Titik panorama Lab. Multimedia.',
+      description: 'Titik panorama Lab. Multimedia (Lantai 1-J.jpg).',
       floor: 1,
       yawOffset: 0,
       mapX: 0.18,
@@ -485,8 +501,8 @@ window.TOUR_CONFIG = {
     },
     {
       id: 'lt3-koridor-1',
-      name: 'Loteng Gedung JTI',
-      description: 'Titik panorama Koridor Lantai 3.',
+      name: 'Koridor Lantai 3 (Titik 1)',
+      description: 'Titik panorama Koridor Lantai 3 (Lantai 3.jpg).',
       floor: 3,
       yawOffset: 0,
       mapX: 0.95,
@@ -499,7 +515,7 @@ window.TOUR_CONFIG = {
     },
     {
       id: 'lt1-koridor-selatan',
-      name: 'Halaman Depan Gedung JTI',
+      name: 'Koridor Lantai 1 (Titik Paling Selatan)',
       description: 'Titik navigasi tambahan di ujung paling selatan gedung.',
       floor: 1,
       yawOffset: 180,
@@ -513,7 +529,7 @@ window.TOUR_CONFIG = {
     },
     {
       id: 'lt1-pintu-halaman-selatan',
-      name: 'Halaman Pintu Masuk',
+      name: 'Halaman Pintu Selatan',
       description: 'Titik panorama Halaman Pintu Selatan (Lantai 1-Halaman Selatan.jpg).',
       floor: 1,
       yawOffset: 0,

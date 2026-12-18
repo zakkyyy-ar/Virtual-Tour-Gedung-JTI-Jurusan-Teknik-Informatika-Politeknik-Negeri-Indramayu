@@ -9,7 +9,6 @@ window.XREngine = (function () {
   let vrInfoPanelMesh, vrInfoPanelTexture;
 
   const textureCache = new Map();
-  let maxCachedRoomTextures = 1;
   const mouseRaycaster = new THREE.Raycaster();
   const pointerNDC = new THREE.Vector2();
   const tempMatrix = new THREE.Matrix4();
@@ -17,8 +16,6 @@ window.XREngine = (function () {
   let hoveredHotspotObj = null;
   let vrControllers = [];
   let currentXRSession = null;
-  let panoramaRequestId = 0;
-  const VR_MINIMAP_UPDATE_INTERVAL = 50;
 
   // Orientasi kamera & interaksi pointer
   let isUserInteracting = false;
@@ -160,10 +157,7 @@ window.XREngine = (function () {
   function loadRoomTexture(room, onLoaded) {
     const cacheKey = `${room.id}_${room.imagePath}`;
     if (textureCache.has(cacheKey)) {
-      const cachedTexture = textureCache.get(cacheKey);
-      textureCache.delete(cacheKey);
-      textureCache.set(cacheKey, cachedTexture);
-      onLoaded(cachedTexture);
+      onLoaded(textureCache.get(cacheKey));
       return;
     }
 
@@ -175,43 +169,21 @@ window.XREngine = (function () {
           tex.minFilter = THREE.LinearFilter;
           tex.magFilter = THREE.LinearFilter;
           tex.generateMipmaps = false;
+          textureCache.set(cacheKey, tex);
           onLoaded(tex);
-          cacheRoomTexture(cacheKey, tex);
         },
         undefined,
         () => {
           // Gunakan panorama cadangan jika file di assets/360/ belum tersedia
           const fallback = generateFallback360Texture(room);
+          textureCache.set(cacheKey, fallback);
           onLoaded(fallback);
-          cacheRoomTexture(cacheKey, fallback);
         }
       );
     } else {
       const fallback = generateFallback360Texture(room);
+      textureCache.set(cacheKey, fallback);
       onLoaded(fallback);
-      cacheRoomTexture(cacheKey, fallback);
-    }
-  }
-
-  function cacheRoomTexture(cacheKey, texture) {
-    const previousTexture = textureCache.get(cacheKey);
-    if (previousTexture && previousTexture !== texture) {
-      textureCache.delete(cacheKey);
-      if (previousTexture !== sphereMaterial.map) previousTexture.dispose();
-    }
-
-    textureCache.set(cacheKey, texture);
-    while (textureCache.size > maxCachedRoomTextures) {
-      let oldestUnusedEntry = null;
-      for (const entry of textureCache) {
-        if (entry[1] !== sphereMaterial.map) {
-          oldestUnusedEntry = entry;
-          break;
-        }
-      }
-      if (!oldestUnusedEntry) break;
-      textureCache.delete(oldestUnusedEntry[0]);
-      oldestUnusedEntry[1].dispose();
     }
   }
 
@@ -228,9 +200,7 @@ window.XREngine = (function () {
     lat = 0;
     gyroInitialAlpha = null;
 
-    const requestId = ++panoramaRequestId;
     loadRoomTexture(room, (tex) => {
-      if (requestId !== panoramaRequestId) return;
       sphereMaterial.map = tex;
       sphereMaterial.needsUpdate = true;
       if (typeof onReady === 'function') onReady();
@@ -348,7 +318,6 @@ window.XREngine = (function () {
         isHotspot: true,
         hotspotType: hsType,
         hotspotData: hs,
-        baseY: mesh.position.y,
         normalTex: normalTex,
         hoverTex: hoverTex
       };
@@ -865,37 +834,12 @@ window.XREngine = (function () {
 
   function init(container, userCallbacks) {
     callbacks = Object.assign(callbacks, userCallbacks);
-    const isLowPowerDevice = window.matchMedia &&
-      window.matchMedia('(pointer: coarse)').matches;
-    maxCachedRoomTextures = isLowPowerDevice ? 1 : 2;
 
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
 
-    renderer = new THREE.WebGLRenderer({
-      antialias: !isLowPowerDevice,
-      powerPreference: isLowPowerDevice ? 'low-power' : 'high-performance'
-    });
-    renderer.domElement.addEventListener('webglcontextlost', (e) => {
-      e.preventDefault();
-      currentXRSession = null;
-      if (vrHudGroup) vrHudGroup.visible = false;
-      if (vrInfoPanelMesh) vrInfoPanelMesh.visible = false;
-      callbacks.onVRSessionChange(false);
-      callbacks.onToast('GPU terputus sementara (Context Lost), sedang memulihkan...', 'error');
-    }, false);
-
-    renderer.domElement.addEventListener('webglcontextrestored', () => {
-      const activeRoom = callbacks.getActiveRoom();
-      if (sphereMaterial && sphereMaterial.map) sphereMaterial.map.needsUpdate = true;
-      if (vrMinimapTexture) vrMinimapTexture.needsUpdate = true;
-      if (vrInfoPanelTexture) vrInfoPanelTexture.needsUpdate = true;
-      if (activeRoom) rebuildSceneHotspots(activeRoom);
-      callbacks.onToast('Tampilan grafis berhasil dipulihkan.', 'success');
-    }, false);
-
-    const maxPixelRatio = isLowPowerDevice ? 1.25 : 1.5;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.xr.enabled = true;
     renderer.xr.setReferenceSpaceType('local');
@@ -922,33 +866,20 @@ window.XREngine = (function () {
       }
     });
 
-    let lastVRMinimapUpdate = -VR_MINIMAP_UPDATE_INTERVAL;
-    let lastMinimapUpdate = -VR_MINIMAP_UPDATE_INTERVAL;
-    let lastFrameTime = 0;
-    const targetFrameInterval = isLowPowerDevice ? 1000 / 30 : 1000 / 60;
     renderer.setAnimationLoop((time) => {
-      const isXRPresenting = renderer.xr.isPresenting;
-      if (!isXRPresenting) {
-        if (time - lastFrameTime < targetFrameInterval) return;
-        lastFrameTime = time;
-      }
-
       hotspotGroup.children.forEach((mesh, i) => {
-        mesh.position.y = mesh.userData.baseY + Math.sin(time * 0.004 + i) * 0.06;
+        mesh.position.y += Math.sin(time * 0.004 + i) * 0.06;
       });
 
       let activeYawDeg = lon;
 
-      if (isXRPresenting) {
+      if (renderer.xr.isPresenting) {
         const xrCam = renderer.xr.getCamera(camera);
         const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(xrCam.quaternion);
         activeYawDeg = THREE.MathUtils.radToDeg(Math.atan2(forward.z, forward.x));
 
         updateVRControllerHover();
-        if (time - lastVRMinimapUpdate >= VR_MINIMAP_UPDATE_INTERVAL) {
-          updateVRMinimapTexture(activeYawDeg);
-          lastVRMinimapUpdate = time;
-        }
+        updateVRMinimapTexture(activeYawDeg);
       } else {
         if (isGyroEnabled && gyroInitialAlpha !== null && !isUserInteracting) {
           lon += (targetGyroLon - lon) * 0.14;
@@ -966,10 +897,7 @@ window.XREngine = (function () {
         );
       }
 
-      if (!isXRPresenting && time - lastMinimapUpdate >= VR_MINIMAP_UPDATE_INTERVAL) {
-        callbacks.onRenderMinimap(activeYawDeg, camera.fov);
-        lastMinimapUpdate = time;
-      }
+      callbacks.onRenderMinimap(activeYawDeg, camera.fov);
       renderer.render(scene, camera);
     });
   }
