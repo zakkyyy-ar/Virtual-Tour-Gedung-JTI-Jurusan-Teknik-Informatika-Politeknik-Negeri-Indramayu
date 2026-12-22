@@ -33,22 +33,6 @@ window.TOUR_CONFIG = {
         { id: 'hs-2-k1-tangga-2', type: 'nav', targetRoomId: 'lt1-pintu-selatan', label: 'Ke Lantai 1', yaw: 90, pitch: -18 },
       ]
     },
-    // {
-    //   id: 'lt2-koridor-2',
-    //   name: 'Koridor Lantai 2 (Titik 2)',
-    //   description: 'Titik panorama Koridor Lantai 2 (Titik 2) (Lantai 2-2.jpg).',
-    //   floor: 2,
-    //   yawOffset: 0,
-    //   mapX: 0.17,
-    //   mapY: 0.436,
-    //   imagePath: encodeURI('assets/360/Lantai 2-2.jpg'),
-    //   theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
-    //   hotspots: [
-    //     { id: 'hs-2-k2-2-k1', type: 'nav', targetRoomId: 'lt2-koridor-1', label: 'Ke Koridor Lantai 2 (Titik 1 - Ujung Selatan)', yaw: 200, pitch: -30 },
-    //     { id: 'hs-2-k2-2-k3-baru', type: 'nav', targetRoomId: 'lt2-koridor-3-baru', label: 'Ke Koridor Lantai 2 (Titik 3 Baru)', yaw: 15, pitch: -10 },
-        
-    //   ]
-    // },
     {
       id: 'lt2-koridor-3-baru',
       name: 'Koridor Lantai 2 (Titik 3 Baru)',
@@ -179,7 +163,7 @@ window.TOUR_CONFIG = {
       yawOffset: 0,
       mapX: 0.17,
       mapY: 0.300,
-      imagePath: encodeURI('assets/360/Research1.jpg'), // TODO: sesuaikan dengan nama file foto asli
+      imagePath: encodeURI('assets/360/Research1.jpg'), 
       theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
       hotspots: [
         { id: 'hs-2-t-2-k2', type: 'nav', targetRoomId: 'lt2-koridor-3-baru', label: 'Ke Koridor Lantai 2 (Titik 2)', yaw: 245, pitch: -18 }
@@ -193,7 +177,7 @@ window.TOUR_CONFIG = {
       yawOffset: 0,
       mapX: 0.33,
       mapY: 0.300,
-      imagePath: encodeURI('assets/360/it terapan 1.jpg'), // TODO: sesuaikan dengan nama file foto asli
+      imagePath: encodeURI('assets/360/it terapan 1.jpg'), 
       theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
       hotspots: [
         { id: 'hs-2-v-2-k3', type: 'nav', targetRoomId: 'lt2-koridor-3', label: 'Ke Koridor Lantai 2 (Titik 3)', yaw: 210, pitch: -18 }
@@ -207,7 +191,7 @@ window.TOUR_CONFIG = {
       yawOffset: 0,
       mapX: 0.50,
       mapY: 0.300,
-      imagePath: encodeURI('assets/360/Eldas.jpg'), // TODO: sesuaikan dengan nama file foto asli
+      imagePath: encodeURI('assets/360/Eldas.jpg'), 
       theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
       hotspots: [
         { id: 'hs-2-x-2-k5', type: 'nav', targetRoomId: 'lt2-koridor-5', label: 'Ke Koridor Lantai 2 (Titik 5)', yaw: 60, pitch: -18 }
@@ -221,7 +205,7 @@ window.TOUR_CONFIG = {
       yawOffset: 0,
       mapX: 0.64,
       mapY: 0.300,
-      imagePath: encodeURI('assets/360/Rk A.jpg'), // TODO: sesuaikan dengan nama file foto asli
+      imagePath: encodeURI('assets/360/Rk A.jpg'), 
       theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
       hotspots: [
         { id: 'hs-2-z-2-k6', type: 'nav', targetRoomId: 'lt2-koridor-6', label: 'Ke Koridor Lantai 2 (Titik 6)', yaw: 280, pitch: -18 }
@@ -235,7 +219,7 @@ window.TOUR_CONFIG = {
       yawOffset: 0,
       mapX: 0.64,
       mapY: 0.575,
-      imagePath: encodeURI('assets/360/Rk B.jpg'), // TODO: sesuaikan dengan nama file foto asli
+      imagePath: encodeURI('assets/360/Rk B.jpg'), 
       theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
       hotspots: [
         { id: 'hs-2-a1-2-k6', type: 'nav', targetRoomId: 'lt2-koridor-6', label: 'Ke Koridor Lantai 2 (Titik 6)', yaw: 300, pitch: -18 }
@@ -249,7 +233,7 @@ window.TOUR_CONFIG = {
       yawOffset: 0,
       mapX: 0.18,
       mapY: 0.588,
-      imagePath: encodeURI('assets/360/Lantai 1-2.jpg'), // TODO: sesuaikan dengan nama file foto asli
+      imagePath: encodeURI('assets/360/Lantai 1-2.jpg'), 
       theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
       hotspots: [
         { id: 'hs-1-k2-1-k1', type: 'nav', targetRoomId: 'lt1-pintu-selatan', label: 'Ke Koridor Lantai 1 (Titik 1)', yaw: 0, pitch: -18 },
@@ -266,7 +250,7 @@ window.TOUR_CONFIG = {
       yawOffset: 0,
       mapX: 0.28,
       mapY: 0.588,
-      imagePath: encodeURI('assets/360/Lantai 1-3.jpg'), // TODO: sesuaikan dengan nama file foto asli
+      imagePath: encodeURI('assets/360/Lantai 1-3.jpg'), 
       theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
       hotspots: [
         { id: 'hs-1-k3-1-k2', type: 'nav', targetRoomId: 'lt1-koridor-2', label: 'Ke Koridor Lantai 1 (Titik 2)', yaw: 0, pitch: -18 },
@@ -299,7 +283,7 @@ window.TOUR_CONFIG = {
       yawOffset: 0,
       mapX: 0.63,
       mapY: 0.588,
-      imagePath: encodeURI('assets/360/Lantai 1-5.jpg'), // TODO: sesuaikan dengan nama file foto asli
+      imagePath: encodeURI('assets/360/Lantai 1-5.jpg'), 
       theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
       hotspots: [
         { id: 'hs-1-k5-1-rpl', type: 'nav', targetRoomId: 'lt1-koridor-rpl-maintenance', label: 'Ke Koridor Lab RPL dan Maintenance', yaw: 0, pitch: -18 },
@@ -315,7 +299,7 @@ window.TOUR_CONFIG = {
       yawOffset: 0,
       mapX: 0.75,
       mapY: 0.588,
-      imagePath: encodeURI('assets/360/Lantai 1-6.jpg'), // TODO: sesuaikan dengan nama file foto asli
+      imagePath: encodeURI('assets/360/Lantai 1-6.jpg'), 
       theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
       hotspots: [
         { id: 'hs-1-k6-1-k5', type: 'nav', targetRoomId: 'lt1-koridor-5', label: 'Ke Koridor Lantai 1 (Titik 5)', yaw: 0, pitch: -18 },
@@ -331,7 +315,7 @@ window.TOUR_CONFIG = {
       yawOffset: 0,
       mapX: 0.84,
       mapY: 0.588,
-      imagePath: encodeURI('assets/360/Lantai 1-7.jpg'), // TODO: sesuaikan dengan nama file foto asli
+      imagePath: encodeURI('assets/360/Lantai 1-7.jpg'), 
       theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
       hotspots: [
         { id: 'hs-1-k7-1-k6', type: 'nav', targetRoomId: 'lt1-koridor-6', label: 'Ke Koridor Lantai 1 (Titik 6)', yaw: 0, pitch: -18 },
@@ -378,7 +362,7 @@ window.TOUR_CONFIG = {
       yawOffset: 0,
       mapX: 0.28,
       mapY: 0.460,
-      imagePath: encodeURI('assets/360/Lab SO.jpg'), // TODO: sesuaikan dengan nama file foto asli
+      imagePath: encodeURI('assets/360/Lab SO.jpg'), 
       theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
       hotspots: [
         { id: 'hs-1-d-1-k3', type: 'nav', targetRoomId: 'lt1-koridor-3', label: 'Ke Koridor Lantai 1 (Titik 3)', yaw: 220, pitch: -18 }
@@ -392,7 +376,7 @@ window.TOUR_CONFIG = {
       yawOffset: 0,
       mapX: 0.84,
       mapY: 0.460,
-      imagePath: encodeURI('assets/360/Rk C.jpg'), // TODO: sesuaikan dengan nama file foto asli
+      imagePath: encodeURI('assets/360/Rk C.jpg'), 
       theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
       hotspots: [
         { id: 'hs-1-m-1-k7', type: 'nav', targetRoomId: 'lt1-koridor-7', label: 'Ke Koridor Lantai 1 (Titik 7)', yaw: 45, pitch: -18 }
@@ -406,7 +390,7 @@ window.TOUR_CONFIG = {
       yawOffset: 0,
       mapX: 0.28,
       mapY: 0.730,
-      imagePath: encodeURI('assets/360/Lab pemrograman.jpg'), // TODO: sesuaikan dengan nama file foto asli
+      imagePath: encodeURI('assets/360/Lab pemrograman.jpg'), 
       theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
       hotspots: [
         { id: 'hs-1-i-1-k3', type: 'nav', targetRoomId: 'lt1-koridor-3', label: 'Ke Koridor Lantai 1 (Titik 3)', yaw: 135, pitch: -18 }
@@ -420,7 +404,7 @@ window.TOUR_CONFIG = {
       yawOffset: 0,
       mapX: 0.18,
       mapY: 0.730,
-      imagePath: encodeURI('assets/360/Lab multimedia.jpg'), // TODO: sesuaikan dengan nama file foto asli
+      imagePath: encodeURI('assets/360/Lab multimedia.jpg'), 
       theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
       hotspots: [
         { id: 'hs-1-j-1-k2', type: 'nav', targetRoomId: 'lt1-koridor-2', label: 'Ke Koridor Lantai 1 (Titik 2)', yaw: 130, pitch: -15 }
@@ -434,7 +418,7 @@ window.TOUR_CONFIG = {
       yawOffset: 0,
       mapX: 0.63,
       mapY: 0.730,
-      imagePath: encodeURI('assets/360/Lab komputasi dasar.jpg'), // TODO: sesuaikan dengan nama file foto asli
+      imagePath: encodeURI('assets/360/Lab komputasi dasar.jpg'), 
       theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
       hotspots: [
         { id: 'hs-1-n-1-k5', type: 'nav', targetRoomId: 'lt1-koridor-5', label: 'Ke Koridor Lantai 1 (Titik 5)', yaw: 130, pitch: -18 }
@@ -448,7 +432,7 @@ window.TOUR_CONFIG = {
       yawOffset: 0,
       mapX: 0.75,
       mapY: 0.730,
-      imagePath: encodeURI('assets/360/Lab basis data.jpg'), // TODO: sesuaikan dengan nama file foto asli
+      imagePath: encodeURI('assets/360/Lab basis data.jpg'), 
       theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
       hotspots: [
         { id: 'hs-1-o-1-k6', type: 'nav', targetRoomId: 'lt1-koridor-6', label: 'Ke Koridor Lantai 1 (Titik 6)', yaw: 135, pitch: -18 }
@@ -462,7 +446,7 @@ window.TOUR_CONFIG = {
       yawOffset: 0,
       mapX: -0.03,
       mapY: 0.588,
-      imagePath: encodeURI('assets/360/Lantai 1-1(pintu depan).jpg'), // TODO: sesuaikan dengan nama file foto asli
+      imagePath: encodeURI('assets/360/Lantai 1-1(pintu depan).jpg'), 
       theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
       hotspots: [
         { id: 'hs-1-k2-tangga', type: 'nav', targetRoomId: 'lt2-koridor-1', label: 'Ke Lantai 2', yaw: 325, pitch: -10},
@@ -535,7 +519,7 @@ window.TOUR_CONFIG = {
       yawOffset: 0,
       mapX: -0.11,
       mapY: 0.588,
-      imagePath: encodeURI('assets/360/bagian depan jti.jpeg'), // TODO: sesuaikan dengan nama file foto asli
+      imagePath: encodeURI('assets/360/bagian depan jti.jpeg'), 
       theme: { sky: '#3b0764', wall: '#1e1b4b', accent: '#c084fc', floor: '#090d16' },
       hotspots: [
         { id: 'hs-1-pintu-halaman-selatan-1-pintu-selatan', type: 'nav', targetRoomId: 'lt1-pintu-selatan', label: 'Ke Pintu Samping', yaw: 180, pitch: -18 },
