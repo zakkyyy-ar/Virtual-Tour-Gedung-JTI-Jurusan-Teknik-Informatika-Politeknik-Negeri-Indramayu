@@ -9,6 +9,9 @@ window.XREngine = (function () {
   let vrInfoPanelMesh, vrInfoPanelTexture;
 
   const textureCache = new Map();
+  const MAX_CACHED = 4;
+  let activeKey = null; // tekstur yang sedang tampil, jangan di-dispose
+  let lastHudUpdate = 0;
   const mouseRaycaster = new THREE.Raycaster();
   const pointerNDC = new THREE.Vector2();
   const tempMatrix = new THREE.Matrix4();
@@ -151,40 +154,71 @@ window.XREngine = (function () {
     return tex;
   }
 
+  function storeTexture(key, tex) {
+    textureCache.set(key, tex);
+    while (textureCache.size > MAX_CACHED) {
+      let victim = null;
+      for (const k of textureCache.keys()) { // urutan Map = dari yang terlama
+        if (k !== key && k !== activeKey) { victim = k; break; }
+      }
+      if (!victim) break;
+      textureCache.get(victim).dispose(); // bebaskan VRAM
+      textureCache.delete(victim);
+    }
+  }
+
+  function touchCache(key) { // tandai "baru dipakai"
+    const t = textureCache.get(key);
+    textureCache.delete(key);
+    textureCache.set(key, t);
+  }
+
   /**
    * Memuat foto 360° langsung dari folder khusus (`assets/360/...`)
+   * Cache dibatasi MAX_CACHED tekstur agar VRAM tidak penuh.
    */
   function loadRoomTexture(room, onLoaded) {
     const cacheKey = `${room.id}_${room.imagePath}`;
     if (textureCache.has(cacheKey)) {
+      touchCache(cacheKey);
       onLoaded(textureCache.get(cacheKey));
       return;
     }
 
-    if (room.imagePath) {
-      const loader = new THREE.TextureLoader();
-      loader.load(
-        room.imagePath,
-        (tex) => {
-          tex.minFilter = THREE.LinearFilter;
-          tex.magFilter = THREE.LinearFilter;
-          tex.generateMipmaps = false;
-          textureCache.set(cacheKey, tex);
-          onLoaded(tex);
-        },
-        undefined,
-        () => {
-          // Gunakan panorama cadangan jika file di assets/360/ belum tersedia
-          const fallback = generateFallback360Texture(room);
-          textureCache.set(cacheKey, fallback);
-          onLoaded(fallback);
-        }
-      );
-    } else {
-      const fallback = generateFallback360Texture(room);
-      textureCache.set(cacheKey, fallback);
-      onLoaded(fallback);
-    }
+    const useFallback = () => {
+      const fb = generateFallback360Texture(room);
+      storeTexture(cacheKey, fb);
+      onLoaded(fb);
+    };
+    if (!room.imagePath) { useFallback(); return; }
+
+    new THREE.TextureLoader().load(
+      room.imagePath,
+      (tex) => {
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.generateMipmaps = false;
+        storeTexture(cacheKey, tex);
+        onLoaded(tex);
+      },
+      undefined,
+      useFallback
+    );
+  }
+
+  // Muat diam-diam maksimal 2 ruangan tujuan saat browser idle
+  function preloadNeighbors(room) {
+    const ids = [...new Set(
+      (room.hotspots || [])
+        .filter((h) => (h.type || 'nav') === 'nav')
+        .map((h) => h.targetRoomId)
+    )].slice(0, 2);
+
+    const run = () => ids.forEach((id) => {
+      const r = callbacks.getRoomById(id);
+      if (r && r.imagePath) loadRoomTexture(r, () => {});
+    });
+    (window.requestIdleCallback || ((fn) => setTimeout(fn, 1500)))(run);
   }
 
   // Arah pandang di ruangan tujuan: pakai arrivalYaw milik hotspot jika ada,
@@ -200,10 +234,15 @@ window.XREngine = (function () {
     lat = 0;
     gyroInitialAlpha = null;
 
+    const key = `${room.id}_${room.imagePath}`;
+    activeKey = key;
+
     loadRoomTexture(room, (tex) => {
+      if (activeKey !== key) return; // sudah pindah ruangan lain
       sphereMaterial.map = tex;
       sphereMaterial.needsUpdate = true;
       if (typeof onReady === 'function') onReady();
+      preloadNeighbors(room);
     });
 
     rebuildSceneHotspots(room);
@@ -804,6 +843,7 @@ window.XREngine = (function () {
         callbacks.onToast('Sesi VR Oculus Rift S selesai.', 'info');
       });
 
+      renderer.xr.setFramebufferScaleFactor(0.85);
       await renderer.xr.setSession(session);
     } catch (err) {
       callbacks.onToast('Gagal memulai WebXR: ' + (err.message || 'Periksa koneksi Rift S'), 'error');
@@ -838,14 +878,14 @@ window.XREngine = (function () {
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
 
-    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.xr.enabled = true;
     renderer.xr.setReferenceSpaceType('local');
     container.appendChild(renderer.domElement);
 
-    const sphereGeo = new THREE.SphereGeometry(500, 72, 48);
+    const sphereGeo = new THREE.SphereGeometry(500, 48, 32);
     sphereGeo.scale(-1, 1, 1);
     sphereMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
     sphereMesh = new THREE.Mesh(sphereGeo, sphereMaterial);
@@ -879,7 +919,10 @@ window.XREngine = (function () {
         activeYawDeg = THREE.MathUtils.radToDeg(Math.atan2(forward.z, forward.x));
 
         updateVRControllerHover();
-        updateVRMinimapTexture(activeYawDeg);
+        if (time - lastHudUpdate > 80) { // ±12x per detik cukup
+          lastHudUpdate = time;
+          updateVRMinimapTexture(activeYawDeg);
+        }
       } else {
         if (isGyroEnabled && gyroInitialAlpha !== null && !isUserInteracting) {
           lon += (targetGyroLon - lon) * 0.14;
@@ -895,9 +938,9 @@ window.XREngine = (function () {
           500 * Math.cos(phi),
           500 * Math.sin(phi) * Math.sin(theta)
         );
+        callbacks.onRenderMinimap(activeYawDeg, camera.fov); // hanya non-VR
       }
 
-      callbacks.onRenderMinimap(activeYawDeg, camera.fov);
       renderer.render(scene, camera);
     });
   }
