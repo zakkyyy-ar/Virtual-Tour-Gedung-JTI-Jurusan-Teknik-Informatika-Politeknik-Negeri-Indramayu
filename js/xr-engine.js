@@ -8,6 +8,25 @@ window.XREngine = (function () {
   let vrMinimapButtons = [];
   let vrInfoPanelMesh, vrInfoPanelTexture;
 
+  // Denah VR: menempel di dunia (bukan di kepala), berada di sisi kanan
+  const VR_MAP_SIDE_DEG = 80;    // posisi denah di kanan arah pandang; makin besar makin sulit terlihat saat menghadap lurus
+  const VR_MAP_STOP_DEG = 35;    // saat menoleh kanan, denah berhenti di sudut ini dari tengah pandangan (agak ke kanan, tidak menutupi)
+  const VR_MAP_DISTANCE = 1.15;  // jarak dari kepala (meter)
+  let vrAnchorYaw = null;
+  const _vrHeadPos = new THREE.Vector3();
+  const _vrHeadQuat = new THREE.Quaternion();
+  const _vrHeadScale = new THREE.Vector3();
+
+  // Kartu info VR: di samping tombol info
+  const VR_INFO_DISTANCE = 1.8;  // jarak dari kepala (meter)
+  const VR_INFO_SIDE_DEG = 24;   // geser ke kanan dari tombol (lebar tombol + setengah kartu + celah)
+
+  // Mirroring ke layar laptop saat mode VR
+  let viewerContainer = null;
+  let mirrorRenderer = null;
+  let mirrorCamera = null;
+  let mirrorTick = 0;
+
   const textureCache = new Map();
   const MAX_CACHED = 4;
   let activeKey = null; // tekstur yang sedang tampil, jangan di-dispose
@@ -370,9 +389,7 @@ window.XREngine = (function () {
   // ===========================================================================
   function initVRPanels() {
     vrHudGroup = new THREE.Group();
-    // Peta kecil di kanan bawah pandangan, menempel pada kamera (ikut gerakan kepala)
-    vrHudGroup.position.set(0.38, -0.27, -1.2);
-    vrHudGroup.rotation.set(-0.18, -0.28, 0); // sedikit menghadap ke mata
+    // Posisi dan arah dihitung tiap frame di updateVRMapPlacement()
     vrHudGroup.visible = false;
 
     const hudCanvas = document.createElement('canvas');
@@ -382,7 +399,7 @@ window.XREngine = (function () {
     vrMinimapTexture.minFilter = THREE.LinearFilter;
 
     vrMinimapMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.24, 0.32), // ubah di sini untuk memperbesar/memperkecil peta VR
+      new THREE.PlaneGeometry(0.40, 0.533), // ubah di sini untuk memperbesar/memperkecil peta VR
       new THREE.MeshBasicMaterial({ map: vrMinimapTexture, transparent: true, side: THREE.DoubleSide, depthTest: false })
     );
     vrMinimapMesh.renderOrder = 10;
@@ -399,15 +416,29 @@ window.XREngine = (function () {
       new THREE.PlaneGeometry(1.05, 0.59),
       new THREE.MeshBasicMaterial({ map: vrInfoPanelTexture, transparent: true, side: THREE.DoubleSide })
     );
-    // Kartu info tetap diam di ruangan, pada posisi semula
-    vrInfoPanelMesh.position.set(0, -0.12, -1.81);
-    vrInfoPanelMesh.rotation.x = -0.1;
+    // Posisi diatur saat kartu dibuka (di samping tombol info), lihat placeVRInfoPanel()
     vrInfoPanelMesh.visible = false;
     vrInfoPanelMesh.userData = { isVRInfoPanel: true, canvas: infoCanvas };
     scene.add(vrInfoPanelMesh);
 
-    camera.add(vrHudGroup);
-    scene.add(camera); // kamera harus ada di scene agar peta yang menempel ikut digambar
+    scene.add(vrHudGroup);
+  }
+
+  // Pasang kartu di samping kanan tombol info yang diklik, pada arah (yaw, pitch) yang sama.
+  function placeVRInfoPanel(infoData) {
+    const xrCam = renderer.xr.getCamera(camera);
+    xrCam.matrixWorld.decompose(_vrHeadPos, _vrHeadQuat, _vrHeadScale);
+
+    const hasPos = typeof infoData.yaw === 'number' && typeof infoData.pitch === 'number';
+    if (!hasPos) { // cadangan: di depan arah pandang
+      const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(_vrHeadQuat);
+      vrInfoPanelMesh.position.copy(_vrHeadPos).addScaledVector(fwd, VR_INFO_DISTANCE);
+    } else {
+      const yaw = infoData.yaw + VR_INFO_SIDE_DEG; // yaw bertambah = ke kanan
+      const dir = yawPitchToVector3(yaw, infoData.pitch, VR_INFO_DISTANCE);
+      vrInfoPanelMesh.position.copy(_vrHeadPos).add(dir);
+    }
+    vrInfoPanelMesh.lookAt(_vrHeadPos); // menghadap ke kepala
   }
 
   function showVRInfoPanel(infoData) {
@@ -476,11 +507,76 @@ window.XREngine = (function () {
     ctx.fillText(line, 28, y);
 
     vrInfoPanelTexture.needsUpdate = true;
+    placeVRInfoPanel(infoData);
     vrInfoPanelMesh.visible = true;
   }
 
   function hideVRInfoPanel() {
     if (vrInfoPanelMesh) vrInfoPanelMesh.visible = false;
+  }
+
+  // Letakkan denah di sisi kanan arah hadap utama. Hanya terlihat saat kepala menoleh ke kanan.
+  function updateVRMapPlacement(xrCam, headYawDeg) {
+    if (!vrHudGroup) return;
+    xrCam.matrixWorld.decompose(_vrHeadPos, _vrHeadQuat, _vrHeadScale);
+
+    // vrAnchorYaw = arah denah di dunia. Posisinya relatif terhadap pandangan dibatasi
+    // antara VR_MAP_STOP_DEG (agak kanan, terlihat) dan VR_MAP_SIDE_DEG (kanan, di luar layar):
+    //  - menoleh kiri  -> denah ikut ke kiri (selalu tetap di kanan, tidak terlihat)
+    //  - menoleh kanan -> denah mulai terlihat, lalu berhenti agak ke kanan (VR_MAP_STOP_DEG)
+    if (vrAnchorYaw === null) vrAnchorYaw = headYawDeg + VR_MAP_SIDE_DEG;
+    let rel = ((vrAnchorYaw - headYawDeg + 540) % 360) - 180; // -180..180, + = di kanan pandangan
+    rel = Math.max(VR_MAP_STOP_DEG, Math.min(VR_MAP_SIDE_DEG, rel));
+    vrAnchorYaw = headYawDeg + rel;
+
+    const a = THREE.MathUtils.degToRad(vrAnchorYaw); // +90° = kanan
+    const y = _vrHeadPos.y - 0.05;
+    vrHudGroup.position.set(
+      _vrHeadPos.x + Math.cos(a) * VR_MAP_DISTANCE,
+      y,
+      _vrHeadPos.z + Math.sin(a) * VR_MAP_DISTANCE
+    );
+    vrHudGroup.lookAt(_vrHeadPos.x, y, _vrHeadPos.z); // menghadap ke kepala
+  }
+
+  // ===========================================================================
+  // MIRRORING KE LAYAR LAPTOP (renderer kedua, karena canvas utama dipakai headset)
+  // ===========================================================================
+  function startVRMirror() {
+    if (!viewerContainer) return;
+    if (!mirrorRenderer) {
+      mirrorRenderer = new THREE.WebGLRenderer({ antialias: false });
+      mirrorRenderer.setPixelRatio(1);
+      const el = mirrorRenderer.domElement;
+      el.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;';
+      viewerContainer.appendChild(el);
+      mirrorCamera = new THREE.PerspectiveCamera(80, 1, 0.1, 1000);
+    }
+    resizeMirror();
+    mirrorRenderer.domElement.style.display = 'block';
+    mirrorTick = 0;
+  }
+
+  function stopVRMirror() {
+    if (mirrorRenderer) mirrorRenderer.domElement.style.display = 'none';
+  }
+
+  function resizeMirror() {
+    if (!mirrorRenderer || !viewerContainer) return;
+    const w = viewerContainer.clientWidth;
+    const h = viewerContainer.clientHeight;
+    mirrorRenderer.setSize(w, h);
+    mirrorCamera.aspect = w / h;
+    mirrorCamera.updateProjectionMatrix();
+  }
+
+  function renderVRMirror(xrCam) {
+    if (!mirrorRenderer || (mirrorTick++ & 1)) return; // ±40 fps cukup, hemat GPU
+    xrCam.matrixWorld.decompose(_vrHeadPos, _vrHeadQuat, _vrHeadScale);
+    mirrorCamera.position.copy(_vrHeadPos);
+    mirrorCamera.quaternion.copy(_vrHeadQuat);
+    mirrorCamera.updateMatrixWorld(true);
+    mirrorRenderer.render(scene, mirrorCamera);
   }
 
   function updateVRMinimapTexture(currentYawDeg) {
@@ -834,11 +930,14 @@ window.XREngine = (function () {
       currentXRSession = session;
       callbacks.onVRSessionChange(true);
       if (vrHudGroup) vrHudGroup.visible = true;
+      vrAnchorYaw = null; // denah dipasang di kanan arah hadap saat masuk VR
+      startVRMirror();
 
       session.addEventListener('end', () => {
         currentXRSession = null;
         callbacks.onVRSessionChange(false);
         if (vrHudGroup) vrHudGroup.visible = false;
+        stopVRMirror();
         if (vrInfoPanelMesh) vrInfoPanelMesh.visible = false;
         callbacks.onToast('Sesi VR Oculus Rift S selesai.', 'info');
       });
@@ -874,6 +973,7 @@ window.XREngine = (function () {
 
   function init(container, userCallbacks) {
     callbacks = Object.assign(callbacks, userCallbacks);
+    viewerContainer = container;
 
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
@@ -899,6 +999,7 @@ window.XREngine = (function () {
     bindPointerEvents(container);
 
     window.addEventListener('resize', () => {
+      resizeMirror();
       if (!renderer.xr.isPresenting) {
         camera.aspect = container.clientWidth / container.clientHeight;
         camera.updateProjectionMatrix();
@@ -912,12 +1013,15 @@ window.XREngine = (function () {
       });
 
       let activeYawDeg = lon;
+      let xrCamForMirror = null;
 
       if (renderer.xr.isPresenting) {
         const xrCam = renderer.xr.getCamera(camera);
         const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(xrCam.quaternion);
         activeYawDeg = THREE.MathUtils.radToDeg(Math.atan2(forward.z, forward.x));
 
+        xrCamForMirror = xrCam;
+        updateVRMapPlacement(xrCam, activeYawDeg);
         updateVRControllerHover();
         if (time - lastHudUpdate > 80) { // ±12x per detik cukup
           lastHudUpdate = time;
@@ -942,6 +1046,7 @@ window.XREngine = (function () {
       }
 
       renderer.render(scene, camera);
+      if (xrCamForMirror) renderVRMirror(xrCamForMirror);
     });
   }
 
